@@ -67,7 +67,9 @@ def answer_question(question):
         return
 
     try:
-        answer = compose_answer(question, clean_sql, columns, rows)
+        answer = compose_answer(
+            question, clean_sql, columns, rows, st.session_state["history"]
+        )
         table = [dict(zip(columns, row)) for row in rows]
     except Exception as error:
         report_error(question, clean_sql, error)

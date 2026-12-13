@@ -234,3 +234,15 @@ WHERE Reservation_id IN (
 )
 GROUP BY Payment_method
 ORDER BY COUNT(DISTINCT Payment_id) DESC",أكتر طريقة دفع اتستخدمت ساعتها كانت الـ Card بـ 21 مرة.
+2026-12-13T21:06:21,ok,ايه الفندق اللي الفيزا استخدمت فيه كأكتر وسيله للدفع ؟,"SELECT TOP 1 
+    h.Hotel_name
+FROM 
+    vw_Payment_Detail p
+JOIN 
+    vw_Hotel_Summary h ON p.Hotel_id = h.Hotel_id
+WHERE 
+    p.Payment_method = 'Card'
+GROUP BY 
+    h.Hotel_id, h.Hotel_name
+ORDER BY 
+    COUNT(p.Payment_id) DESC",الإجابة: Sunset Beach Resort Marsa Alam
