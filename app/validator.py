@@ -80,6 +80,7 @@ def check_tables(code, schema):
         if name not in bad:
             bad.append(name)
     return bad
+
 def check_columns(code, schema):
     schema = _normalise(schema)
     tables = {table: table for table in schema}
