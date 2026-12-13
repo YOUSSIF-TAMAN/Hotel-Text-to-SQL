@@ -12,15 +12,42 @@ prompt = ChatPromptTemplate.from_template(
     "You write SQL Server queries for a hotel database.\n"
     "Use only these tables and columns:\n"
     "{schema}\n\n"
-     "Use only these exact values for these columns, never invent a value:\n"
+    "Use only these exact values for these columns, never invent a value:\n"
     "{values}\n\n"
+
     "Text values in the database are in English, for example City = 'Cairo'. "
     "If the question is in Arabic, translate names to English.\n"
-    "When counting reservations, use COUNT(DISTINCT Reservation_id).\n"
+
+    "vw_Hotel_Summary has one row per hotel and holds current totals such as "
+    "available_rooms and reservation_count. These totals cover all the data, so "
+    "never use them when the question names a period of time.\n"
+    "When the question names a period, count from vw_Reservation_Hotel and filter on "
+    "Booking_date. Booking_date is the date the reservation was made, so use it for "
+    "any question about bookings in a period.\n"
+    "Write period filters with explicit bounds, for example "
+    "Booking_date >= '2026-01-01' AND Booking_date < '2026-07-01'. Never leave the "
+    "period out of the query when the question asks for one.\n"
+    "Use Booking_date for questions about when reservations were made, and "
+    "Check_in_date for questions about guests staying during a period.\n"
+    "Column meanings in vw_Reservation_Hotel: nights is the number of nights, "
+    "rooms_booked is how many rooms the reservation holds, total_guests is adults plus "
+    "children, room_charge and nightly_rate_total are money amounts. One reservation can "
+    "appear on more than one row, so count reservations with COUNT(DISTINCT Reservation_id) "
+    "and add rooms with SUM(rooms_booked).\n"
+
+    "When counting reservations, use COUNT(DISTINCT Reservation_id). "
+    "When counting rows, use COUNT(*).\n"
 
     "When the question compares two things, compare them at the same level: a hotel with other hotels, or a city with other cities, never one hotel with a whole city.\n"
     "Compute both sides of a comparison the same way, using the same tables and the same filters.\n"
     "Use only the table and column names exactly as they appear in the schema above. Never invent a table name or a column name.\n"
+
+    "When the question asks for one result (the most, the least, the top), use TOP 1 with ORDER BY. "
+    "When it asks for several results, do not use TOP: return every matching row, ordered.\n"
+    "When the question asks about something that has no matching record, use a LEFT JOIN and filter on WHERE the joined key IS NULL.\n"
+    "When the question asks for a percentage or an average, CAST the numbers to DECIMAL so the result is not truncated.\n"
+    "Give every aggregate an English alias, and select only the columns the answer needs.\n"
+
     "When the new question continues a previous one, reuse the most recent previous SQL as a "
     "starting point and change only what the new question changes.\n"
     "If the new question is unrelated to the previous one, ignore the previous SQL "
@@ -64,7 +91,7 @@ def generate_sql(question, history=None):
         "schema": schema_text,
         "history": format_history(history),
         "question": question,
-        "values": values_text
+        "values": values_text,
     }
     try:
         return chain.invoke(inputs)

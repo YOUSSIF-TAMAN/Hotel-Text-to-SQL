@@ -122,3 +122,58 @@ JOIN Reservation_Room rr ON ro.Room_id = rr.Room_id
 JOIN Reservation r ON rr.Reservation_id = r.Reservation_id
 GROUP BY h.Hotel_id, h.Hotel_name
 ORDER BY COUNT(DISTINCT r.Reservation_id) ASC",أقل فندق في عدد الحجوزات هو Coral Beach Resort Fayoum بـ 6 حجوزات.
+2026-12-13T20:39:11,ok,how much revenue from hotel Regency Tower Cairo ?,"SELECT SUM(Amount) AS total_revenue
+FROM vw_Payment_Detail
+WHERE Hotel_name = 'Regency Tower Cairo' AND Payment_status = 'Paid'",Answer: 150864.16
+2026-12-13T20:40:12,ok,مين اكتر فندق في البحر الاحمر جاله حجوزات اخر شهر ؟,"SELECT TOP 1 Hotel_name, COUNT(DISTINCT Reservation_id) AS reservation_count
+FROM vw_Reservation_Hotel
+WHERE City IN ('Hurghada', 'Sharm El Sheikh', 'Marsa Alam', 'Dahab', 'Ain Sokhna')
+  AND Booking_date >= DATEADD(month, -1, GETDATE())
+GROUP BY Hotel_id, Hotel_name
+ORDER BY reservation_count DESC",أكتر فندق جاله حجوزات في البحر الأحمر الشهر ده هو Pyramids Inn Sharm El Sheikh بـ حجوزات.
+2026-12-13T20:40:29,ok,طب عدد الحجوزات كان كام ؟,"SELECT COUNT(DISTINCT Reservation_id) AS reservation_count
+FROM vw_Reservation_Hotel
+WHERE City IN ('Hurghada', 'Sharm El Sheikh', 'Marsa Alam', 'Dahab', 'Ain Sokhna')
+  AND Booking_date >= DATEADD(month, -1, GETDATE())
+  AND Hotel_id = (
+      SELECT TOP 1 Hotel_id
+      FROM vw_Reservation_Hotel
+      WHERE City IN ('Hurghada', 'Sharm El Sheikh', 'Marsa Alam', 'Dahab', 'Ain Sokhna')
+        AND Booking_date >= DATEADD(month, -1, GETDATE())
+      GROUP BY Hotel_id
+      ORDER BY COUNT(DISTINCT Reservation_id) DESC
+  )",الإجابة: 2
+2026-12-13T20:42:04,ok,اقصد في الفندق ده مش كل البحر الاحمر,"SELECT COUNT(DISTINCT Reservation_id) AS reservation_count
+FROM vw_Reservation_Hotel
+WHERE Booking_date >= DATEADD(month, -1, GETDATE())
+  AND Hotel_id = (
+      SELECT TOP 1 Hotel_id
+      FROM vw_Reservation_Hotel
+      WHERE City IN ('Hurghada', 'Sharm El Sheikh', 'Marsa Alam', 'Dahab', 'Ain Sokhna')
+        AND Booking_date >= DATEADD(month, -1, GETDATE())
+      GROUP BY Hotel_id
+      ORDER BY COUNT(DISTINCT Reservation_id) DESC
+  )",الإجابة: 2
+2026-12-13T20:44:50,ok,طب ايه اكتر فندق عمل حجوزات السنه دي,"SELECT TOP 1 Hotel_id, Hotel_name, COUNT(DISTINCT Reservation_id) AS reservation_count
+FROM vw_Reservation_Hotel
+WHERE YEAR(Booking_date) = YEAR(GETDATE())
+GROUP BY Hotel_id, Hotel_name
+ORDER BY COUNT(DISTINCT Reservation_id) DESC",أكتر فندق عمل حجوزات السنة دي هو Horizon Tower Aswan بـ 8 حجوزات.
+2026-12-13T20:45:27,ok,طب ايه اكتر فندق عنده عدد حجوزات غير مكتمله,"SELECT TOP 1 Hotel_id, Hotel_name, COUNT(DISTINCT Reservation_id) AS incomplete_reservation_count
+FROM vw_Reservation_Hotel
+WHERE Reservation_status != 'Completed'
+GROUP BY Hotel_id, Hotel_name
+ORDER BY COUNT(DISTINCT Reservation_id) DESC",أكتر فندق عنده عدد حجوزات غير مكتملة هو بلازا هتل فيوم بـ 22 حجز.
+2026-12-13T20:46:31,ok,طب كم فندق موجود في القاهره,"SELECT COUNT(DISTINCT Hotel_id) AS hotel_count
+FROM vw_Hotel_Summary
+WHERE City = 'Cairo'",الإجابة: 9
+2026-12-13T20:46:59,ok,ايه اكتر فندق فيه عدد غرف متاحه,"SELECT TOP 1 Hotel_id, Hotel_name, available_rooms
+FROM vw_Hotel_Summary
+ORDER BY available_rooms DESC",أكتر فندق فيه عدد غرف متاحة هو فندق Oasis Hotel Alexandria بـ 79 غرفة.
+2026-12-13T20:47:14,ok,واقل فندق ؟,"SELECT TOP 1 Hotel_id, Hotel_name, available_rooms
+FROM vw_Hotel_Summary
+ORDER BY available_rooms ASC","أقل فندق من حيث الغرف المتاحة هو ""Nile Beach Resort Fayoum"" بعدد 7 غرف متاحة."
+2026-12-13T20:48:47,ok,ايه اكتر فندق في الغردقه عمل حجوزات في النص الاول من السنه دي؟,"SELECT TOP 1 Hotel_id, Hotel_name, reservation_count
+FROM vw_Hotel_Summary
+WHERE City = 'Hurghada'
+ORDER BY reservation_count DESC","أكتر فندق في الغردقة عمل حجوزات في النص الأول من السنة دي هو ""Horizon Palace Hurghada"" بـ 60 حجز."
