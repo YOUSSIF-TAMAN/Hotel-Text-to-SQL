@@ -5,27 +5,28 @@ BANNED_KEYWORDS = [
     "EXEC", "EXECUTE", "INTO", "TRUNCATE", "MERGE", "CALL",
     "GRANT", "REVOKE", "COMMIT", "ROLLBACK",
 ]
-PATTERN = r"\b(" + "|".join(BANNED_KEYWORDS) + r")\b"
+BANNED_PATTERN = re.compile(r"\b(" + "|".join(BANNED_KEYWORDS) + r")\b")
+
+COMMENT_PATTERN = re.compile(r"--[^\n]*|/\*.*?\*/", re.DOTALL)
+STRING_PATTERN = re.compile(r"'(?:[^']|'')*'")
+
+
+def mask_code(sql):
+    sql = COMMENT_PATTERN.sub(" ", sql)
+    sql = STRING_PATTERN.sub("''", sql)
+    return sql
 
 
 def validate_sql(sql):
     sql = sql.replace("```sql", "").replace("```", "").strip()
     sql = sql.rstrip(";").strip()
-    if not sql.upper().startswith("SELECT"):
+
+    code = mask_code(sql)
+
+    if not re.match(r"^SELECT\b", code, re.IGNORECASE):
         return False, "SQL query must start with SELECT.", None
-    if re.search(PATTERN, sql.upper()):
+    if BANNED_PATTERN.search(code.upper()):
         return False, "SQL query contains banned keywords.", None
-    if ";" in sql:
+    if ";" in code:
         return False, "SQL query must not contain semicolons.", None
     return True, "ok", sql
-
-
-if __name__ == "__main__":
-    tests = [
-        "SELECT * FROM Hotel;",
-        "SELECT * FROM Room WHERE Room_type = 'Executive Suite'",
-        "DROP TABLE Hotel",
-        "SELECT * INTO copy_table FROM Hotel",
-    ]
-    for t in tests:
-        print(validate_sql(t)[:2], "<-", t)
