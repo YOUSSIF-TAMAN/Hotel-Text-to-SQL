@@ -177,3 +177,60 @@ ORDER BY available_rooms ASC","أقل فندق من حيث الغرف المتا
 FROM vw_Hotel_Summary
 WHERE City = 'Hurghada'
 ORDER BY reservation_count DESC","أكتر فندق في الغردقة عمل حجوزات في النص الأول من السنة دي هو ""Horizon Palace Hurghada"" بـ 60 حجز."
+2026-12-13T21:00:13,ok,ايه اكتر فندق في الغردقه عمل حجوزات في النص الاول من السنه دي ؟,"SELECT TOP 1 Hotel_name
+FROM vw_Reservation_Hotel
+WHERE City = 'Hurghada'
+  AND Booking_date >= '2026-01-01' AND Booking_date < '2026-07-01'
+GROUP BY Hotel_id, Hotel_name
+ORDER BY COUNT(DISTINCT Reservation_id) DESC",مفيش بيانات مطابقة للسؤال ده.
+2026-12-13T21:00:51,ok,طب مين اكتر فندق عموما عمل حجوزات في النص الاول من السنه دي ؟,"SELECT TOP 1 Hotel_name
+FROM vw_Reservation_Hotel
+WHERE Booking_date >= '2026-01-01' AND Booking_date < '2026-07-01'
+GROUP BY Hotel_id, Hotel_name
+ORDER BY COUNT(DISTINCT Reservation_id) DESC",مفيش بيانات مطابقة للسؤال ده.
+2026-12-13T21:01:07,ok,طب مين اكتر فندق عموما عمل حجوزات في النص الاول من السنه  ؟,"SELECT TOP 1 Hotel_name
+FROM vw_Reservation_Hotel
+WHERE Booking_date >= '2026-01-01' AND Booking_date < '2026-07-01'
+GROUP BY Hotel_id, Hotel_name
+ORDER BY COUNT(DISTINCT Reservation_id) DESC",مفيش بيانات مطابقة للسؤال ده.
+2026-12-13T21:01:19,ok,طب مين اكتر فندق عموما عمل حجوزات في النص الاول من السنه اللي فاتت  ؟,"SELECT TOP 1 Hotel_name
+FROM vw_Reservation_Hotel
+WHERE Booking_date >= '2025-01-01' AND Booking_date < '2025-07-01'
+GROUP BY Hotel_id, Hotel_name
+ORDER BY COUNT(DISTINCT Reservation_id) DESC",الإجابة: Marina Inn Sohag
+2026-12-13T21:01:35,ok,كان كام حجز ؟,"SELECT COUNT(DISTINCT Reservation_id) AS reservation_count
+FROM vw_Reservation_Hotel
+WHERE Booking_date >= '2025-01-01' AND Booking_date < '2025-07-01'
+  AND Hotel_id = (
+      SELECT TOP 1 Hotel_id
+      FROM vw_Reservation_Hotel
+      WHERE Booking_date >= '2025-01-01' AND Booking_date < '2025-07-01'
+      GROUP BY Hotel_id
+      ORDER BY COUNT(DISTINCT Reservation_id) DESC
+  )",الإجابة: 85
+2026-12-13T21:03:33,ok,كان كام حجز ؟,"SELECT COUNT(DISTINCT Reservation_id) AS reservation_count
+FROM vw_Reservation_Hotel
+WHERE Booking_date >= '2025-01-01' AND Booking_date < '2025-07-01'
+  AND Hotel_id = (
+      SELECT TOP 1 Hotel_id
+      FROM vw_Reservation_Hotel
+      WHERE Booking_date >= '2025-01-01' AND Booking_date < '2025-07-01'
+      GROUP BY Hotel_id
+      ORDER BY COUNT(DISTINCT Reservation_id) DESC
+  )",الإجابة: 85
+2026-12-13T21:04:15,ok,طب ايه طريقة الدفع المستخدمه الاكثر استخداما ساعتها ؟,"SELECT TOP 1 Payment_method, COUNT(DISTINCT Payment_id) AS payment_count
+FROM vw_Payment_Detail
+WHERE Reservation_id IN (
+    SELECT Reservation_id
+    FROM vw_Reservation_Hotel
+    WHERE Booking_date >= '2025-01-01' AND Booking_date < '2025-07-01'
+      AND Hotel_id = (
+          SELECT TOP 1 Hotel_id
+          FROM vw_Reservation_Hotel
+          WHERE Booking_date >= '2025-01-01' AND Booking_date < '2025-07-01'
+          GROUP BY Hotel_id
+          ORDER BY COUNT(DISTINCT Reservation_id) DESC
+      )
+)
+GROUP BY Payment_method
+ORDER BY COUNT(DISTINCT Payment_id) DESC",أكتر طريقة دفع اتستخدمت ساعتها كانت الـ Card بـ 21 مرة.

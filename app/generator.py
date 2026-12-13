@@ -17,6 +17,8 @@ prompt = ChatPromptTemplate.from_template(
 
     "Text values in the database are in English, for example City = 'Cairo'. "
     "If the question is in Arabic, translate names to English.\n"
+    "Common Arabic words for payment: فيزا or كارت means Card, كاش means Cash, "
+    "تحويل means Transfer, أونلاين means Online.\n"
 
     "vw_Hotel_Summary has one row per hotel and holds current totals such as "
     "available_rooms and reservation_count. These totals cover all the data, so "
